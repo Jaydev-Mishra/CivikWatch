@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: civicwatch
+      POSTGRES_PASSWORD: civicwatch
+      POSTGRES_DB: civicwatch
+    ports:
+      - "5432:5432"
+    volumes:
+      - civicwatch_db:/var/lib/postgresql/data
+
+volumes:
+  civicwatch_db:

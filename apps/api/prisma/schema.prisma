@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  MODERATOR
+}
+
+enum ReportStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum CredibilityLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  icon      String
+  color     String
+  createdAt DateTime @default(now())
+
+  reports Report[]
+}
+
+model Report {
+  id               String           @id @default(uuid())
+  title            String
+  description      String
+  locationLabel    String
+  latitude         Float
+  longitude        Float
+  status           ReportStatus
+  severity         Severity
+  credibilityLevel CredibilityLevel @default(LOW)
+  viewCount        Int              @default(0)
+  adminNotes       String?
+  createdAt        DateTime         @default(now())
+  approvedAt       DateTime?
+  resolvedAt       DateTime?
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  media  ReportMedia[]
+  events ReportEvent[]
+
+  @@index([createdAt])
+  @@index([categoryId])
+  @@index([status])
+  @@index([severity])
+  @@index([latitude, longitude])
+}
+
+model ReportMedia {
+  id        String    @id @default(uuid())
+  type      MediaType
+  url       String
+  width     Int?
+  height    Int?
+  createdAt DateTime  @default(now())
+
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+model ReportEvent {
+  id        String   @id @default(uuid())
+  actorType String
+  eventType String
+  message   String?
+  createdAt DateTime @default(now())
+
+  reportId String
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  actorUserId String?
+  actorUser   User? @relation(fields: [actorUserId], references: [id])
+
+  @@index([reportId, createdAt])
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         UserRole
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  events ReportEvent[]
+}

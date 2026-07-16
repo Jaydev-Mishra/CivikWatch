@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --civic-primary: #2563eb;
+  --civic-secondary: #0f172a;
+  --civic-success: #16a34a;
+  --civic-warning: #f59e0b;
+  --civic-danger: #dc2626;
+  --civic-background: #f8fafc;
+  --civic-card: #ffffff;
+  --civic-border: #e2e8f0;
+  --civic-text: #1e293b;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--civic-background);
+  color: var(--civic-text);
+}
